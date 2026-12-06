@@ -1,0 +1,63 @@
+---
+name: browser-steering
+description: How to drive a web browser quickly, accurately and cheaply in tokens - Claude in Chrome, Playwright, or the DevTools protocol. Load it before any browser work (navigating, reading a page, clicking, filling forms, checking a result, taking a screenshot) and whenever the person has to act on a page themselves.
+---
+
+# Browser steering
+
+Every observation you make of a page stays in your context for the rest of the session. Measured on real pages
+(see the plugin's README): a script that returns the one value you need costs **~20 tokens**; a screenshot
+**1,000-1,800**; the page's whole text up to **5,000**; every element up to **12,500**. So: ask the page a question,
+don't look at all of it.
+
+## 1. Before the first click
+
+- **The right browser and profile.** Their logins live there. If agent-decide's `tabs` is installed, `tabs check`
+  first; otherwise ask once which browser, and don't guess from the window title.
+- **Your own tab.** Open a new one (`tabs use --task T --for PURPOSE URL` with agent-decide); never navigate a tab the
+  person has open. Close yours when the task is done.
+- **Small window, once.** `resize_window` to 1024×768 before any screenshot: ~1,000 tokens a shot instead of ~1,800,
+  and it fits a laptop screen when the person looks.
+
+## 2. Look with text, cheapest first
+
+1. **A script that returns just the answer** (`javascript_tool`, Playwright `evaluate`): "is the Save button
+   enabled", "the value of the total", "the href of the Invoices link". Return a string, a number or a short array,
+   never a DOM dump.
+2. **`find "what you want"`**: a few matching elements with refs.
+3. **`read_page` interactive only**, or with `ref_id` to read one region.
+4. **`get_page_text`** when you must read prose; cap it (`max_chars`).
+5. **A screenshot only to judge how something looks** (layout, a chart, a visual bug) - never to find a button or
+   read text. For detail, crop to the region rather than zooming the whole page.
+
+## 3. Act by reference, not by pixel
+
+- Click and type by `ref` (from `find`/`read_page`), fill with `form_input`. Coordinates miss when the page shifts.
+- **Batch what you can predict** (`browser_batch`: navigate, click by ref, type, read) instead of one round trip per
+  step.
+- **Wait for a condition, not a time**: a script that polls (`document.querySelector(...)`, the URL, a spinner gone)
+  with a timeout, instead of sleep-and-screenshot.
+- **Verify by reading**: after an action, check the URL, the field's value, the message text - by script. A
+  screenshot to "see if it worked" costs 50× more and is easier to misread.
+
+## 4. Long jobs go to a subagent
+
+More than a few pages, or any loop that takes screenshots: hand it to a subagent with a precise brief, and get back
+only the result. Its screenshots and dumps die with it instead of filling your context.
+
+## 5. When the person must act
+
+- **Point, don't describe**: with the point-here plugin, a numbered box and an arrow on the button, the field, the
+  code box (`pointHere([{text: "Sign in", label: "click here"}])`). One line in chat says what the numbers mean.
+- **Don't open it early.** If they will do it later (a sign-in, a token to make), with agent-decide leave the page as
+  a link on the errand or decision (`errands add --link URL --browser NAME --point "TEXT|LABEL"`): it opens, marked,
+  only when they get to it, instead of a tab waiting in their browser.
+- **Say when you're in their tab**: point-here's `pointHere.busy("reading invoices")` banner, `pointHere.idle()` when
+  done, so they don't close it under you.
+- Never type passwords, payment details or 2FA codes for them; never click a confirmation that is theirs to give.
+
+## Playwright and raw DevTools
+
+The same order holds: `page.evaluate` returning one value; locators by role and text (`getByRole('button',
+{name: 'Save'})`) rather than CSS paths or coordinates; `waitFor` a condition; screenshots of one element
+(`locator.screenshot()`), not the page. Print only the fields you need from a script's output.

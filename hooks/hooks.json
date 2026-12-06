@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/image-downscale.py\"", "timeout": 30 }]
+      },
+      {
+        "matcher": "mcp__claude-in-chrome__(read_page|get_page_text|browser_batch)",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/browser-budget.py\"", "timeout": 10 }]
+      }
+    ]
+  }
+}

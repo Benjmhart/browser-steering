@@ -1,0 +1,11 @@
+{
+  "name": "browser-steering",
+  "owner": { "name": "Benjmhart" },
+  "plugins": [
+    {
+      "name": "browser-steering",
+      "source": "./",
+      "description": "Drive a browser faster, more accurately and on fewer tokens: a playbook skill and two budget hooks."
+    }
+  ]
+}
