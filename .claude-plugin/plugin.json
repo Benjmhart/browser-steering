@@ -1,6 +1,6 @@
 {
   "name": "browser-steering",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Drive a browser faster, more accurately and on fewer tokens: a playbook skill (ask the page by script, act by ref, verify by reading, screenshots only to judge looks) and two hooks that cap page reads and shrink large images.",
   "author": { "name": "Benjmhart" },
   "license": "MIT"

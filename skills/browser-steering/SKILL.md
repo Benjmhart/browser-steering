@@ -1,6 +1,6 @@
 ---
 name: browser-steering
-description: How to drive a web browser quickly, accurately and cheaply in tokens - Claude in Chrome, Playwright, or the DevTools protocol. Load it before any browser work (navigating, reading a page, clicking, filling forms, checking a result, taking a screenshot) and whenever the person has to act on a page themselves.
+description: How to drive a web browser quickly, accurately and cheaply in tokens - Claude in Chrome, Playwright, or the DevTools protocol. Load it before any browser work (navigating, reading a page, clicking, filling forms, checking a result, taking a screenshot) and before handing a person a page: you do the work, they only sign in and approve.
 ---
 
 # Browser steering
@@ -45,13 +45,19 @@ don't look at all of it.
 More than a few pages, or any loop that takes screenshots: hand it to a subagent with a precise brief, and get back
 only the result. Its screenshots and dumps die with it instead of filling your context.
 
-## 5. When the person must act
+## 5. You steer; the person signs in and approves
+
+Do the whole job in the browser yourself: navigate, read, fill, create, copy the value you need. Hand the person only
+what you can't or mustn't do: a sign-in or 2FA, a CAPTCHA, a payment, an approval or a final click that is theirs
+(send, publish, delete, accept terms), their own words or judgment. Then take the tab back and carry on.
 
 - **Point, don't describe**: with the point-here plugin, a numbered box and an arrow on the button, the field, the
   code box (`pointHere([{text: "Sign in", label: "click here"}])`). One line in chat says what the numbers mean.
-- **Don't open it early.** If they will do it later (a sign-in, a token to make), with agent-decide leave the page as
-  a link on the errand or decision (`errands add --link URL --browser NAME --point "TEXT|LABEL"`): it opens, marked,
-  only when they get to it, instead of a tab waiting in their browser.
+- **Hand over the tab, wait for the page**: with agent-decide, `tabs look TAB "sign in as the work account"` (👉 and
+  an errand), then `tabs wait TAB` in the background: it returns once the page leaves the sign-in, 2FA or challenge
+  page (or `--until 'JS'` holds), and closes the errand itself. No "tell me when you're done" round trip.
+- **Later, not now?** Leave the page as a link on an errand or decision (`errands add --link URL --browser NAME
+  --point "TEXT|LABEL"`): it opens, marked, when they get to it, instead of a tab waiting in their browser.
 - **Say when you're in their tab**: point-here's `pointHere.busy("reading invoices")` banner, `pointHere.idle()` when
   done, so they don't close it under you.
 - Never type passwords, payment details or 2FA codes for them; never click a confirmation that is theirs to give.

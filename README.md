@@ -50,10 +50,12 @@ The skill tells Claude to work like this whenever it drives a browser:
    sleeping and taking a screenshot.
 5. **Check by reading.** After an action, read the URL, the field's value or the message text, by script.
 6. **Long jobs go to a subagent**, which returns only the result. Its screenshots stay out of the main context.
-7. **When you must act, it points.** With [point-here](https://github.com/Benjmhart/point-here), it puts a numbered
-   box and an arrow on the spot instead of a description. With [agent-decide](https://github.com/Benjmhart/agent-decide),
-   a sign-in you'll do later becomes a link on your to-do list, which opens already marked when you get to it,
-   instead of a tab left waiting in your browser.
+7. **It steers; you sign in and approve.** Claude does the whole job in the page itself, and hands you only a sign-in,
+   a 2FA code, a CAPTCHA, a payment or a click that is yours to give. With
+   [point-here](https://github.com/Benjmhart/point-here), it puts a numbered box and an arrow on the spot instead of a
+   description. With [agent-decide](https://github.com/Benjmhart/agent-decide), it hands you the tab (`tabs look`) and
+   waits for the page to move on (`tabs wait`), then carries on by itself: you never have to say you're done. A
+   sign-in you'll do later becomes a link on your to-do list, which opens already marked when you get to it.
 
 The same habits apply to Playwright: `page.evaluate` returning one value, `getByRole` locators, `waitFor` a
 condition, and screenshots of one element.
