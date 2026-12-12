@@ -52,10 +52,10 @@ The skill tells Claude to work like this whenever it drives a browser:
 6. **Long jobs go to a subagent**, which returns only the result. Its screenshots stay out of the main context.
 7. **It steers; you sign in and approve.** Claude does the whole job in the page itself, and hands you only a sign-in,
    a 2FA code, a CAPTCHA, a payment or a click that is yours to give. With
-   [point-here](https://github.com/Benjmhart/point-here), it puts a numbered box and an arrow on the spot instead of a
-   description. With [agent-decide](https://github.com/Benjmhart/agent-decide), it hands you the tab (`tabs look`) and
-   waits for the page to move on (`tabs wait`), then carries on by itself: you never have to say you're done. A
-   sign-in you'll do later becomes a link on your to-do list, which opens already marked when you get to it.
+   [point-here](https://github.com/Benjmhart/point-here) (if installed), it puts a numbered box and an arrow on the spot instead of a
+   description. With [agent-decide](https://github.com/Benjmhart/agent-decide) (if installed), it hands you the tab
+   (`tabs look`) and waits for the page to move on (`tabs wait`), and a sign-in for later becomes a link on your
+   to-do list. Without it, Claude asks in chat and you say when you're done.
 
 The same habits apply to Playwright: `page.evaluate` returning one value, `getByRole` locators, `waitFor` a
 condition, and screenshots of one element.
@@ -70,8 +70,8 @@ Both hooks change only the default. When a call sets a value itself, that value 
   It applies inside `browser_batch` too.
 - **image-downscale.** When Claude reads an image larger than 1,024 px on either side, the hook substitutes a 1,024 px
   copy. That is the size the model ends up seeing anyway, so the agent rarely loses detail it could have used. Name a
-  file `*.full.png` to read it whole, or crop it to the region you need. It uses ffmpeg; without ffmpeg, the image is
-  read unchanged.
+  file `*.full.png` to read it whole, or crop it to the region you need. Optional: it saves tokens only when ffmpeg and
+  ffprobe are installed; without them the image is read unchanged.
 
 ## Install
 
@@ -95,13 +95,6 @@ any pages you like. Both use the standard library only, and the benchmark needs 
 
 MIT
 
-## More tools
+## Related
 
-- [herdr-queues](https://github.com/Benjmhart/herdr-queues): the sidebar and popup that sort every agent into what needs you now
-- [herdr-inandout](https://github.com/Benjmhart/herdr-inandout): back and forward through the herdr workspaces you visited, like a browser
-- [herdr-machine-icons](https://github.com/Benjmhart/herdr-machine-icons): one icon per pane for the machine it runs on
-- [agent-upgrade](https://github.com/Benjmhart/agent-upgrade): restarts your Claude Code agents onto a new version without losing work
-- [agent-refresh](https://github.com/Benjmhart/agent-refresh): an agent low on context saves its handoff, gets a fresh context, and carries on
-- [agent-decide](https://github.com/Benjmhart/agent-decide): every question your agents are waiting on, on every machine, answered from one screen
-- [agent-next](https://github.com/Benjmhart/agent-next): what every agent means to do next, on one screen: start a job, message it or ask it
-- [point-here](https://github.com/Benjmhart/point-here): Claude points at what you need to read or click on a web page
+[point-here](https://github.com/Benjmhart/point-here), [agent-decide](https://github.com/Benjmhart/agent-decide), [herdr-queues](https://github.com/Benjmhart/herdr-queues), [agent-upgrade](https://github.com/Benjmhart/agent-upgrade), [agent-refresh](https://github.com/Benjmhart/agent-refresh), [agent-next](https://github.com/Benjmhart/agent-next)

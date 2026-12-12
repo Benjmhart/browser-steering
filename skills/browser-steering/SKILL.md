@@ -14,8 +14,8 @@ don't look at all of it.
 
 - **The right browser and profile.** Their logins live there. If agent-decide's `tabs` is installed, `tabs check`
   first; otherwise ask once which browser, and don't guess from the window title.
-- **Your own tab.** Open a new one (`tabs use --task T --for PURPOSE URL` with agent-decide); never navigate a tab the
-  person has open. Close yours when the task is done.
+- **Your own tab.** Open a new one (if agent-decide's `tabs` is installed, `tabs use --task T --for PURPOSE URL`);
+  never navigate a tab the person has open. Close yours when the task is done.
 - **Small window, once.** `resize_window` to 1024×768 before any screenshot: ~1,000 tokens a shot instead of ~1,800,
   and it fits a laptop screen when the person looks.
 
@@ -51,15 +51,16 @@ Do the whole job in the browser yourself: navigate, read, fill, create, copy the
 what you can't or mustn't do: a sign-in or 2FA, a CAPTCHA, a payment, an approval or a final click that is theirs
 (send, publish, delete, accept terms), their own words or judgment. Then take the tab back and carry on.
 
-- **Point, don't describe**: with the point-here plugin, a numbered box and an arrow on the button, the field, the
+- **Point, don't describe**: with the point-here plugin (if installed), a numbered box and an arrow on the button, the field, the
   code box (`pointHere([{text: "Sign in", label: "click here"}])`). One line in chat says what the numbers mean.
-- **Hand over the tab, wait for the page**: with agent-decide, `tabs look TAB "sign in as the work account"` (👉 and
-  an errand), then `tabs wait TAB` in the background: it returns once the page leaves the sign-in, 2FA or challenge
-  page (or `--until 'JS'` holds), and closes the errand itself. No "tell me when you're done" round trip.
-- **Later, not now?** Leave the page as a link on an errand or decision (`errands add --link URL --browser NAME
-  --point "TEXT|LABEL"`): it opens, marked, when they get to it, instead of a tab waiting in their browser.
-- **Say when you're in their tab**: point-here's `pointHere.busy("reading invoices")` banner, `pointHere.idle()` when
-  done, so they don't close it under you.
+- **Hand over the tab, wait for the page**: if agent-decide's `tabs` is installed, `tabs look TAB "sign in as the
+  work account"` (👉 and an errand), then `tabs wait TAB` in the background: it returns once the page leaves the
+  sign-in, 2FA or challenge page (or `--until 'JS'` holds), and closes the errand itself. Otherwise ask in chat for
+  the step, ask them to say when done, then check the page by script.
+- **Later, not now?** If agent-decide is installed, leave the page as a link on an errand or decision
+  (`errands add --link URL --browser NAME --point "TEXT|LABEL"`); otherwise give the link in chat.
+- **Say when you're in their tab**: point-here's (if installed) `pointHere.busy("reading invoices")` banner,
+  `pointHere.idle()` when done, so they don't close it under you.
 - Never type passwords, payment details or 2FA codes for them; never click a confirmation that is theirs to give.
 
 ## Playwright and raw DevTools
