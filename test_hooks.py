@@ -38,6 +38,12 @@ if shutil.which("ffmpeg"):
     assert wh == "1024x576", wh
     assert run(I, {"tool_name": "Read", "tool_input": {"file_path": small}}) is None
     assert run(I, {"tool_name": "Read", "tool_input": {"file_path": full}}) is None
+    # a path a deny rule covers is never copied: the copy would carry a denied image to an allowed path
+    c = tempfile.mkdtemp(); os.makedirs(os.path.join(c, ".claude"))
+    json.dump({"permissions": {"deny": [f"Read({d}/**)"]}}, open(os.path.join(c, ".claude", "settings.local.json"), "w"))
+    assert run(I, {"tool_name": "Read", "cwd": c, "tool_input": {"file_path": big}}) is None
+    json.dump({"sandbox": {"filesystem": {"denyRead": [d]}}}, open(os.path.join(c, ".claude", "settings.local.json"), "w"))
+    assert run(I, {"tool_name": "Read", "cwd": c, "tool_input": {"file_path": big}}) is None
 else:
     print("skipped image-downscale: no ffmpeg")
 assert run(I, {"tool_name": "Read", "tool_input": {"file_path": "/etc/hostname"}}) is None

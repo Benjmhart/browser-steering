@@ -5,16 +5,40 @@ An image costs about w*h/750 tokens and stays in context for the rest of the ses
 is ~1.6k+ tokens and unreadable detail anyway. Name a file *.full.png (or .full.jpg ...) to read it at full size; crop
 to the region you need instead when detail matters. No ffmpeg, or anything unexpected: the Read goes ahead unchanged.
 """
-import hashlib, json, os, subprocess, sys
+import fnmatch, hashlib, json, os, subprocess, sys
 
 MAX = 1024
 EXT = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def denied(path, cwd):
+    """True when a Read deny rule or the sandbox's denyRead covers path: this hook runs before those are checked, so
+    its copy must never carry a denied image to an allowed path."""
+    real, pats = os.path.realpath(path), []
+    for f in (os.path.expanduser("~/.claude/settings.json"), os.path.join(cwd, ".claude/settings.json"),
+              os.path.join(cwd, ".claude/settings.local.json")):
+        try:
+            s = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        pats += [r[5:-1] for r in (s.get("permissions") or {}).get("deny") or [] if r.startswith("Read(") and r.endswith(")")]
+        pats += [d.rstrip("/") + "/**" for d in ((s.get("sandbox") or {}).get("filesystem") or {}).get("denyRead") or []]
+        pats += [d for d in ((s.get("sandbox") or {}).get("filesystem") or {}).get("denyRead") or []]
+    for p in pats:
+        p = os.path.expanduser(p[1:] if p.startswith("//") else p)
+        if not os.path.isabs(p):
+            p = os.path.join(cwd, p)
+        if fnmatch.fnmatch(real, p) or fnmatch.fnmatch(path, p):
+            return True
+    return False
+
 
 try:
     ev = json.load(sys.stdin)
     inp = ev.get("tool_input") or {}
     path = inp.get("file_path") or ""
-    if not path.lower().endswith(EXT) or ".full." in os.path.basename(path).lower() or not os.path.isfile(path):
+    if not path.lower().endswith(EXT) or ".full." in os.path.basename(path).lower() or not os.path.isfile(path) \
+            or denied(path, ev.get("cwd") or os.getcwd()):
         sys.exit(0)
     w, h = map(int, subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x",
