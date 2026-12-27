@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """python3 test_hooks.py: both hooks, as Claude Code runs them (JSON on stdin, JSON or nothing on stdout)."""
 import json, os, shutil, subprocess, sys, tempfile
+HERE = tempfile.mkdtemp()
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hooks")
 
 
 def run(hook, ev):
     r = subprocess.run([sys.executable, os.path.join(H, hook)], input=json.dumps(ev), capture_output=True, text=True,
-                       timeout=60)
+                       timeout=60, cwd=HERE)   # a folder without settings of its own
     assert r.returncode == 0, r
     return json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else None
 
@@ -44,6 +45,17 @@ if shutil.which("ffmpeg"):
     assert run(I, {"tool_name": "Read", "cwd": c, "tool_input": {"file_path": big}}) is None
     json.dump({"sandbox": {"filesystem": {"denyRead": [d]}}}, open(os.path.join(c, ".claude", "settings.local.json"), "w"))
     assert run(I, {"tool_name": "Read", "cwd": c, "tool_input": {"file_path": big}}) is None
+    # the session has moved into a subfolder: the project's rules still count, relative ones too; broken settings deny
+    big2 = os.path.join(c, "big.png"); shutil.copy(big, big2); os.makedirs(os.path.join(c, "sub"))
+    ev = {"tool_name": "Read", "cwd": os.path.join(c, "sub"), "tool_input": {"file_path": big2}}
+    os.environ["CLAUDE_PROJECT_DIR"] = c
+    json.dump({"permissions": {"deny": ["Read(./*.png)"]}}, open(os.path.join(c, ".claude", "settings.local.json"), "w"))
+    assert run(I, ev) is None
+    open(os.path.join(c, ".claude", "settings.local.json"), "w").write("{broken")
+    assert run(I, ev) is None
+    open(os.path.join(c, ".claude", "settings.local.json"), "w").close()   # empty: no rules
+    assert run(I, ev)
+    del os.environ["CLAUDE_PROJECT_DIR"]
 else:
     print("skipped image-downscale: no ffmpeg")
 assert run(I, {"tool_name": "Read", "tool_input": {"file_path": "/etc/hostname"}}) is None

@@ -13,23 +13,26 @@ EXT = (".png", ".jpg", ".jpeg", ".webp")
 
 def denied(path, cwd):
     """True when a Read deny rule or the sandbox's denyRead covers path: this hook runs before those are checked, so
-    its copy must never carry a denied image to an allowed path."""
+    its copy must never carry a denied image to an allowed path. Settings that can't be read count as denying it. The
+    project's are looked for at its root too: the session's folder moves with cd."""
     real, pats = os.path.realpath(path), []
-    for f in (os.path.expanduser("~/.claude/settings.json"), os.path.join(cwd, ".claude/settings.json"),
-              os.path.join(cwd, ".claude/settings.local.json")):
+    roots = {cwd, os.environ.get("CLAUDE_PROJECT_DIR") or cwd}
+    for f in [os.path.expanduser("~/.claude/settings.json")] + [os.path.join(r, ".claude", n) for r in roots
+                                                                for n in ("settings.json", "settings.local.json")]:
         try:
-            s = json.load(open(f))
-        except (OSError, ValueError):
+            s = json.loads(open(f, encoding="utf-8").read().strip() or "{}")
+        except (FileNotFoundError, NotADirectoryError):
             continue
+        except (OSError, ValueError):
+            return True
         pats += [r[5:-1] for r in (s.get("permissions") or {}).get("deny") or [] if r.startswith("Read(") and r.endswith(")")]
         pats += [d.rstrip("/") + "/**" for d in ((s.get("sandbox") or {}).get("filesystem") or {}).get("denyRead") or []]
         pats += [d for d in ((s.get("sandbox") or {}).get("filesystem") or {}).get("denyRead") or []]
     for p in pats:
         p = os.path.expanduser(p[1:] if p.startswith("//") else p)
-        if not os.path.isabs(p):
-            p = os.path.join(cwd, p)
-        if fnmatch.fnmatch(real, p) or fnmatch.fnmatch(path, p):
-            return True
+        for q in [p] if os.path.isabs(p) else [os.path.normpath(os.path.join(r, p)) for r in roots]:
+            if fnmatch.fnmatch(real, q) or fnmatch.fnmatch(path, q):
+                return True
     return False
 
 
@@ -50,9 +53,11 @@ try:
     st = os.stat(path)
     out = os.path.join(d, hashlib.sha1(f"{path}:{st.st_mtime_ns}:{st.st_size}".encode()).hexdigest()[:16] + ".png")
     if not os.path.exists(out):
+        tmp = f"{out}.{os.getpid()}.png"   # one cut short must not be served as the copy from then on
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vf",
-                        f"scale={MAX}:{MAX}:force_original_aspect_ratio=decrease", "-frames:v", "1", out],
+                        f"scale={MAX}:{MAX}:force_original_aspect_ratio=decrease", "-frames:v", "1", tmp],
                        check=True, timeout=30)
+        os.replace(tmp, out)
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "updatedInput": {**inp, "file_path": out},
